@@ -34,10 +34,12 @@
 #endif
 
 // Maximum number of alternate pin options per TX/RX line.
+#ifndef CAN_MAX_PIN_SEL
 #if defined(X32M7)
 #define CAN_MAX_PIN_SEL 5
 #else
 #define CAN_MAX_PIN_SEL 3
+#endif
 #endif
 
 // Software TX ring depth (power of two so the index can be masked). Sized to
