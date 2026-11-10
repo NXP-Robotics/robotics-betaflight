@@ -16,13 +16,25 @@ else
 $(error Unknown MCU $(TARGET_MCU) for i.MX95 platform)
 endif
 
+# rpmsg to Linux only when the board config or EXTRA_FLAGS defines USE_RPMSG.
+IMX95_USE_RPMSG := $(if $(filter -DUSE_RPMSG,$(EXTRA_FLAGS)),yes)
+ifneq ($(CONFIG),)
+ifeq ($(IMX95_USE_RPMSG),)
+IMX95_USE_RPMSG := $(strip $(shell printf '\043ifdef USE_RPMSG\nyes\n\043endif\n' | \
+    $(CROSS_CC) -E -P -xc -imacros "$(CONFIG_HEADER_FILE)" - 2>/dev/null))
+endif
+endif
+
+PLATFORM_SDK_STAMP := $(MCUX_IMX_STAMP)
+
+ifeq ($(IMX95_USE_RPMSG),yes)
 # OpenAMP and libmetal for rpmsg; libmetal's cmake header templates are filled in for its generic system.
 OPENAMP_DIR       := $(LIB_MODULES_DIR)/open-amp
 LIBMETAL_DIR      := $(LIB_MODULES_DIR)/libmetal
 METAL_INCLUDE_DIR := $(OBJECT_DIR)/libmetal/include
 METAL_CONFIG_H    := $(METAL_INCLUDE_DIR)/metal/config.h
 
-PLATFORM_SDK_STAMP := $(MCUX_IMX_STAMP) $(OPENAMP_STAMP) $(LIBMETAL_STAMP) $(METAL_CONFIG_H)
+PLATFORM_SDK_STAMP += $(OPENAMP_STAMP) $(LIBMETAL_STAMP) $(METAL_CONFIG_H)
 
 METAL_VERSION_PART = $(shell sed -n 's/^VERSION_$(1) *= *//p' $(LIBMETAL_DIR)/VERSION)
 
@@ -44,6 +56,7 @@ $(METAL_CONFIG_H): $(LIBMETAL_STAMP)
 DEVICE_FLAGS     += -DVIRTIO_DRIVER_SUPPORT=0 -DVIRTIO_DEVICE_SUPPORT=1 -DVQ_RX_EMPTY_NOTIFY=0
 SYS_INCLUDE_DIRS += $(OPENAMP_DIR)/lib/include $(METAL_INCLUDE_DIR)
 %/libmetal/lib/io.o %/libmetal/lib/system/generic/io.o %/libmetal/lib/system/generic/init.o: CFLAGS += -DMETAL_INTERNAL
+endif
 
 include $(TARGET_PLATFORM_DIR)/mk/nxp_common.mk
 
@@ -51,6 +64,17 @@ include $(TARGET_PLATFORM_DIR)/mk/nxp_common.mk
 DEVICE_STDPERIPH_SRC :=
 MSC_SRC :=
 
+MCU_COMMON_SRC += \
+            NXP/dma_imx95.c \
+            NXP/exti_imx95.c \
+            NXP/flexspi_nor_imx95.c \
+            NXP/io_imx95.c \
+            NXP/scmi_imx95.c \
+            NXP/serial_flexio_nxp.c \
+            NXP/system_imx95.c \
+            NXP/tpm_imx95.c
+
+ifeq ($(IMX95_USE_RPMSG),yes)
 OPENAMP_SRC := \
             open-amp/lib/remoteproc/remoteproc_virtio.c \
             open-amp/lib/rpmsg/rpmsg.c \
@@ -67,17 +91,10 @@ MCU_COMMON_SRC += \
             $(OPENAMP_SRC) \
             drivers/usb_io.c \
             NXP/blackbox_file_imx95.c \
-            NXP/dma_imx95.c \
-            NXP/exti_imx95.c \
-            NXP/flexspi_nor_imx95.c \
-            NXP/io_imx95.c \
             NXP/rpmsg_imx95.c \
             NXP/rpmsgfs_imx95.c \
-            NXP/scmi_imx95.c \
-            NXP/serial_flexio_nxp.c \
-            NXP/serial_rpmsg_imx95.c \
-            NXP/system_imx95.c \
-            NXP/tpm_imx95.c
+            NXP/serial_rpmsg_imx95.c
+endif
 
 # MCUboot only boots a signed image: the raw binary is wrapped with imgtool
 # (hash only, 0x800 byte header). The slot size matches the linker script.

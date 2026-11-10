@@ -39,6 +39,7 @@
 #include "drivers/sound_beeper.h"
 #include "drivers/system.h"
 #include "drivers/time.h"
+#include "drivers/usb_io.h"
 
 #include "scmi_imx95.h"
 
@@ -251,3 +252,15 @@ void failureMode(failureMode_e mode)
 void unusedPinsInit(void)
 {
 }
+
+#ifndef USE_VCP
+bool usbCableIsInserted(void)
+{
+    return false;
+}
+
+bool usbCableIsActive(void)
+{
+    return false;
+}
+#endif
