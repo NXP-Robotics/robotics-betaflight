@@ -7,8 +7,7 @@ NXP_FAMILY := imx95
 
 ifeq ($(TARGET_MCU),MIMX9596)
 MCUX_CPU        ?= MIMX9596AVZXN_cm7
-MCUX_RT_DIR     := $(LIB_MODULES_DIR)/mcux-devices-imx
-MCUX_RT_SERIES  := i.MX95
+MCUX_IMX_SERIES := i.MX95
 DEVICE_FLAGS    += -DMIMX9596 -DIMX95 -DCPU_$(MCUX_CPU)
 # mcuboot slot 0 on the NOR, 7 MB from 0x28020000.
 MCU_FLASH_SIZE  ?= 7168
@@ -79,28 +78,6 @@ MCU_COMMON_SRC += \
             NXP/serial_rpmsg_imx95.c \
             NXP/system_imx95.c \
             NXP/tpm_imx95.c
-
-# i.MXRT drivers for blocks this part lacks or has differently.
-MCU_EXCLUDES = \
-            NXP/dma_imxrt.c \
-            NXP/exti_imxrt.c \
-            NXP/flexpwm_imxrt.c \
-            NXP/flexpwm_pins_imxrt.c \
-            NXP/flexspi_nor_imxrt.c \
-            NXP/io_imxrt.c \
-            NXP/light_ws2811strip_imxrt.c \
-            NXP/pwm_beeper_imxrt.c \
-            NXP/pwm_motor_imxrt.c \
-            NXP/pwm_servo_imxrt.c \
-            NXP/romapi_imxrt.c \
-            NXP/sdio_usdhc.c \
-            NXP/serial_usb_vcp_imxrt.c \
-            NXP/system.c \
-            NXP/usb_io_imxrt.c \
-            NXP/usb/usb_cdc.c \
-            NXP/usb/usb_descriptors.c \
-            NXP/usb/usb_msc_imxrt.c \
-            NXP/xip/image_vector_table.c
 
 # MCUboot only boots a signed image: the raw binary is wrapped with imgtool
 # (hash only, 0x800 byte header). The slot size matches the linker script.

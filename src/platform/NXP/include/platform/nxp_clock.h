@@ -88,81 +88,11 @@ typedef enum {
     NXP_CLK_COUNT
 } nxpClock_e;
 #else
-typedef enum {
-    NXP_CLK_LPUART1 = 0,
-    NXP_CLK_LPUART2,
-    NXP_CLK_LPUART3,
-    NXP_CLK_LPUART4,
-    NXP_CLK_LPUART5,
-    NXP_CLK_LPUART6,
-    NXP_CLK_LPUART7,
-    NXP_CLK_LPUART8,
-#if defined(IMXRT11XX)
-    NXP_CLK_LPUART9,
-    NXP_CLK_LPUART10,
-    NXP_CLK_LPUART11,
-    NXP_CLK_LPUART12,
+#error "Unsupported NXP family: no clock table, only IMX95 is supported"
 #endif
 
-    NXP_CLK_LPSPI1,
-    NXP_CLK_LPSPI2,
-    NXP_CLK_LPSPI3,
-    NXP_CLK_LPSPI4,
-#if defined(IMXRT11XX)
-    NXP_CLK_LPSPI5,
-    NXP_CLK_LPSPI6,
-#endif
-
-    NXP_CLK_LPI2C1,
-    NXP_CLK_LPI2C2,
-    NXP_CLK_LPI2C3,
-    NXP_CLK_LPI2C4,
-#if defined(IMXRT11XX)
-    NXP_CLK_LPI2C5,
-    NXP_CLK_LPI2C6,
-#endif
-
-    NXP_CLK_FLEXIO1,
-    NXP_CLK_FLEXIO2,
-
-    NXP_CLK_FLEXPWM1,
-    NXP_CLK_FLEXPWM2,
-    NXP_CLK_FLEXPWM3,
-    NXP_CLK_FLEXPWM4,
-
-    NXP_CLK_ADC1,
-    NXP_CLK_ADC2,
-
-    NXP_CLK_CAN1,
-    NXP_CLK_CAN2,
-    NXP_CLK_CAN3,
-
-    NXP_CLK_GPT1,
-    NXP_CLK_GPT2,
-#if defined(IMXRT11XX)
-    NXP_CLK_GPT3,
-    NXP_CLK_GPT4,
-    NXP_CLK_GPT5,
-    NXP_CLK_GPT6,
-#endif
-
-    NXP_CLK_USDHC1,
-
-    NXP_CLK_EDMA,
-    NXP_CLK_SNVS,
-    NXP_CLK_USBOH3,
-
-    // The FlexPWM external clock path. Both are gate only, with no rate.
-    NXP_CLK_TMR3,
-    NXP_CLK_XBARA1,
-
-    NXP_CLK_COUNT
-} nxpClock_e;
-#endif
-
-// Open the clock gate of one peripheral. Calling it again is harmless. An i.MXRT
-// gate that does not open stops in failureMode(), so false there only means an
-// unknown peripheral; the i.MX95 SCMI path also reports a refused clock.
+// Open the clock gate of one peripheral. Calling it again is harmless; false means
+// an unknown peripheral or a clock the System Manager refused over SCMI.
 #if defined(NXP_CLOCKS_OVER_SCMI)
 bool nxpClockGateEnable(nxpClock_e peripheral);
 #else
@@ -183,9 +113,6 @@ uint32_t nxpClockHz(nxpClock_e peripheral);
 // from 93750 to 2000000 baud within 5 parts per thousand.
 void nxpClockFlexioUartRoot(nxpClock_e flexio);
 #endif
-
-// Bring up the locked 480 MHz clock and analog supply of the USB PHY.
-void imxrtUsbPhyPllInit(void);
 
 #ifdef __cplusplus
 }

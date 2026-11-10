@@ -41,7 +41,7 @@ typedef struct nxpGpioPad_s {
     uint16_t muxRegOffset;
     uint16_t padCtlRegOffset;
     uint8_t gpioMuxMode;
-    uint8_t padGroup;       // imxrtPadGroup_e, 11xx only
+    uint8_t padGroup;       // always 0 on the i.MX95 (single pad group)
 } nxpGpioPad_t;
 
 // An open drain pad also gets SION set, so the peripheral can read the line back

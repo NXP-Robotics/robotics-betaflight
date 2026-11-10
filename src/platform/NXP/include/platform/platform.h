@@ -26,22 +26,12 @@
 
 // Vendor CMSIS device header (pulls in core_cm7.h) plus the feature header that
 // names the die's options and errata, which the device header does not include.
-#if defined(MIMXRT1064)
-#include "MIMXRT1064.h"
-#include "MIMXRT1064_features.h"
-#elif defined(MIMXRT1062)
-#include "MIMXRT1062.h"
-#include "MIMXRT1062_features.h"
-#elif defined(MIMX9596)
+#if defined(MIMX9596)
 // This port runs on the Cortex-M7; the A55 cores run Linux and the M33 the System Manager.
 #include "MIMX9596_cm7.h"
 #include "MIMX9596_cm7_features.h"
-#elif defined(MIMXRT1176)
-// This port runs on the CM7 and holds the CM4 in reset.
-#include "MIMXRT1176_cm7.h"
-#include "MIMXRT1176_cm7_features.h"
 #else
-#error "Unsupported i.MXRT device"
+#error "Unsupported NXP device: only MIMX9596 is supported"
 #endif
 
 #include "platform/nxp_family.h"
@@ -58,7 +48,7 @@
 // number of preemption bits, so 0x500 is two preemption and two subpriority bits.
 #define NVIC_PriorityGroup_2         0x500
 
-// Each GPIO port holds 32 pads: ports A..E on the 10xx, A..G on the 11xx.
+// Each GPIO port holds 32 pads: RGPIO ports A..E.
 #define DEFIO_PORT_PINS              32
 
 // Leftover STM32-era declarations that generic src/main code still names. None
@@ -101,15 +91,8 @@ typedef enum {DISABLE = 0, ENABLE = !DISABLE} FunctionalState;
 // A board enables a FlexCAN controller by naming CANx_TX_PIN and CANx_RX_PIN.
 #define ENABLE_CAN 1
 
-#if defined(IMXRT11XX)
-// The 11xx headers name the single DMAMUX after its index.
-#define DMAMUX               DMAMUX0
-
-// The die also has LPSPI5/6 and LPI2C5/6; SPIDEV_COUNT and I2CDEV_COUNT are 4.
-#endif
-
 // ioConfig_t packs mode, open drain (pad ODE), pull, drive and hysteresis into
-// one byte; IOConfigGPIO() in io_imxrt.c expands it into a pad control word.
+// one byte; IOConfigGPIO() in io_imx95.c expands it into a pad control word.
 #define IOCFG_MODE_IN        0
 #define IOCFG_MODE_OUT       1
 #define IOCFG_MODE_AF        2
@@ -175,7 +158,7 @@ typedef enum {DISABLE = 0, ENABLE = !DISABLE} FunctionalState;
 #define OCRAM_CODE                      __attribute__((section(".ocram_text")))
 #define OCRAM_RODATA                    __attribute__((section(".ocram_rodata")))
 #else
-#define SLOW_DATA_ZERO_INIT
+#error "Unsupported NXP family: no OCRAM sections, only IMX95 is supported"
 #endif
 
 // Hot constants in DTCM; a section of their own, since GCC rejects const and writable objects in one section.
@@ -213,16 +196,8 @@ typedef enum {DISABLE = 0, ENABLE = !DISABLE} FunctionalState;
 #define U_ID_0 NXP_FSB_FUSE(48)
 #define U_ID_1 NXP_FSB_FUSE(49)
 #define U_ID_2 NXP_FSB_FUSE(50)
-#elif defined(IMXRT11XX)
-#define U_ID_0 (OCOTP->FUSEN[0x10].FUSE)
-#define U_ID_1 (OCOTP->FUSEN[0x11].FUSE)
-#define U_ID_2 (OCOTP->FUSEN[0x12].FUSE)
-#elif defined(IMXRT10XX)
-#define U_ID_0 (OCOTP->CFG0)
-#define U_ID_1 (OCOTP->CFG1)
-#define U_ID_2 (OCOTP->CFG2)
 #else
-#error "Unsupported i.MXRT family: no unique device ID fuse shadows"
+#error "Unsupported NXP family: no unique device ID fuse shadows, only IMX95 is supported"
 #endif
 
 extern uint32_t SystemCoreClock;
@@ -259,7 +234,7 @@ void nxpMpuInit(void);
 #define PERSISTENT                      __attribute__((section(".persistent_data")))
 #endif
 
-// Kept in the SNVS LPGPR on the i.MXRT and the PERSISTENT RAM block on the i.MX95.
+// Kept in the PERSISTENT RAM block.
 #define USE_PERSISTENT_OBJECTS
 
 #define NVIC_PRIORITY_GROUPING NVIC_PriorityGroup_2

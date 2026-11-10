@@ -19,12 +19,12 @@
 #
 # If not, see <http://www.gnu.org/licenses/>.
 
-"""Build the i.MXRT pad tables from the vendor IOMUXC header.
+"""Build the i.MX95 pad tables from the vendor IOMUXC header.
 
 The vendor header holds one macro per pad and signal, each a five value tuple:
 
-    #define IOMUXC_GPIO_AD_B0_00_GPIO1_IO00 0x401F80BCU, 0x5U, 0, 0, 0x401F82ACU
-                                            mux reg     mode  in daisy config reg
+    #define IOMUXC_PAD_GPIO_IO02__GPIO2_IO_BIT2 0x443C0018U, 0x0U, 0, 0, 0x443C021CU
+                                                mux reg     mode  in daisy config reg
 
 The header cannot be compiled on a host because it pulls in fsl_common.h, which
 is not part of the checked out submodule, so the macros are read as text.
@@ -49,27 +49,7 @@ import sys
 
 PORT_PINS = 32
 
-# What each family calls the GPIO function of a pad, and which Betaflight port
-# that is.
-#
-# On 10xx the pad mux names the GPIO block straight out, GPIO1..GPIO5, which
-# become ports A..E. GPIO6..GPIO9 are the CM7 fast alias view of GPIO1..GPIO4
-# and GPIO10 only reaches the pads of the stacked flash die, so none of them
-# adds a pad and none is a port here.
-#
-# On 11xx the pad mux calls the GPIO function GPIO_MUX1..GPIO_MUX6, which
-# become ports A..F, and every one of those pads appears again as GPIO7..GPIO12,
-# the CM7 fast alias view, left out for the same reason. The always on pads are
-# the exception: they have no GPIO_MUX name and are only ever GPIO13, so that
-# block is port G. Seven ports is also as many as an ioTag_t can hold.
-GPIO_PAD_10XX = re.compile(
-    r"^IOMUXC_(?P<pad>[A-Z0-9_]+?)_GPIO(?P<port>[1-5])_IO(?P<pin>[0-9]{2})$"
-)
-GPIO_PAD_11XX = re.compile(
-    r"^IOMUXC_(?P<pad>[A-Z0-9_]+?)_GPIO(?:_MUX(?P<port>[1-6])|(?P<snvs>13))"
-    r"_IO(?P<pin>[0-9]{2})$"
-)
-# On i.MX95 the pad and the signal are split by a double underscore and the GPIO
+# The pad and the signal are split by a double underscore and the GPIO
 # function is GPIO1..GPIO5 bit n, which become ports A..E.
 GPIO_PAD_IMX95 = re.compile(
     r"^IOMUXC_(?P<pad>[A-Z0-9_]+?)__GPIO(?P<port>[1-5])_IO_BIT(?P<pin>[0-9]+)$"
@@ -85,40 +65,29 @@ TUPLE = re.compile(
     r"(?P<config>%s)\s*$" % (VALUE, VALUE, VALUE, VALUE, VALUE)
 )
 
-# A FlexPWM pad is one channel of one submodule of one instance, and a FlexIO
-# pad is one pin of one instance. A driver has to know those numbers to reach
-# the right registers, and the muxing does not carry them, so they are taken
-# out of the vendor signal name. The two families spell both names differently.
-FLEXPWM_10XX = re.compile(
-    r"^FLEXPWM(?P<instance>[0-9]+)_PWM(?P<channel>[ABX])(?P<submodule>[0-9]{2})$"
-)
-FLEXPWM_11XX = re.compile(
-    r"^FLEXPWM(?P<instance>[0-9]+)_PWM(?P<submodule>[0-9]+)_(?P<channel>[ABX])$"
-)
-FLEXIO_10XX = re.compile(r"^FLEXIO(?P<instance>[0-9]+)_FLEXIO(?P<pin>[0-9]{2})$")
-FLEXIO_11XX = re.compile(r"^FLEXIO(?P<instance>[0-9]+)_D(?P<pin>[0-9]{2})$")
+# A FlexIO pad is one pin of one instance. A driver has to know that number to
+# reach the right registers, and the muxing does not carry it, so it is taken
+# out of the vendor signal name.
 FLEXIO_IMX95 = re.compile(r"^FLEXIO(?P<instance>[0-9]+)_FLEXIO_BIT(?P<pin>[0-9]+)$")
 
 # The peripheral families this platform has a driver for. Every other family the
 # chip offers (ENET, SEMC, CSI, SAI, QTimer and the rest) would be table rows no
 # code ever reads, so they are left out. Adding one is a word in this tuple and
 # a re-run of this script.
-KEPT_FAMILIES = ("LPUART", "LPSPI", "LPI2C", "USDHC", "FLEXPWM", "FLEXIO",
-                 "FLEXCAN", "TPM")
+KEPT_FAMILIES = ("LPUART", "LPSPI", "LPI2C", "USDHC", "FLEXIO", "FLEXCAN", "TPM")
 
 # i.MX95 calls its FlexCAN signals CAN1..CAN5.
 FAMILY_ALIASES = {"CAN": "FLEXCAN"}
 
-# FlexPWM and FlexIO get a table of their own shape instead of the plain one:
-# their drivers start from a pad and need the submodule, channel or pin number
-# that goes with it, which an instance and a role cannot carry.
-STRUCTURED_FAMILIES = ("FLEXPWM", "FLEXIO")
+# FlexIO gets a table of its own shape instead of the plain one: its driver
+# starts from a pad and needs the pin number that goes with it, which an
+# instance and a role cannot carry.
+STRUCTURED_FAMILIES = ("FLEXIO",)
 
 # What the vendor calls each job a wire can do, per family, and the role name
-# iomux_signal_nxp.h gives it. The spellings differ between chip families,
-# so this is where the divergences are folded together: TX and TXD are both
-# the transmit role, SDI and SIN both the input, SDO and SOUT both the output,
-# and the 10xx LPSPI2 output on GPIO_SD_B1_08 is spelled SD0 with a zero.
+# iomux_signal_nxp.h gives it. Vendor spellings vary, so this is where they are
+# folded together: TX and TXD are both the transmit role, SDI and SIN both the
+# input, SDO and SOUT both the output.
 #
 # Every spelling a kept family uses has to be in here. One that is not stops
 # the run rather than dropping the row, because a dropped row is a pad a board
@@ -128,7 +97,7 @@ SIGNAL_ROLES = {
                "CTS_B": "CTS", "RTS_B": "RTS", "DCD_B": "DCD", "DSR_B": "DSR",
                "DTR_B": "DTR", "RIN_B": "RIN"},
     "LPSPI": {"SCK": "SCK", "SDI": "SDI", "SIN": "SDI",
-              "SDO": "SDO", "SOUT": "SDO", "SD0": "SDO",
+              "SDO": "SDO", "SOUT": "SDO",
               "PCS0": "PCS0", "PCS1": "PCS1", "PCS2": "PCS2", "PCS3": "PCS3"},
     "LPI2C": {"SCL": "SCL", "SDA": "SDA", "SCLS": "SCLS", "SDAS": "SDAS",
               "HREQ": "HREQ"},
@@ -143,39 +112,6 @@ SIGNAL_ROLES = {
 }
 
 FAMILIES = {
-    "10xx": {
-        "name": "10xx",
-        "gpioPad": GPIO_PAD_10XX,
-        "portLabels": ["GPIO1", "GPIO2", "GPIO3", "GPIO4", "GPIO5"],
-        "baseComment": [
-            "// Base address of the IOMUXC block that holds each port's pad",
-            "// registers. The GPIO5 pads live in the always on SNVS domain and",
-            "// have their own block, so the base is per port.",
-        ],
-        "flexpwm": FLEXPWM_10XX,
-        "flexio": FLEXIO_10XX,
-        "padGroups": False,
-        "define": "IMXRT10XX",
-        "title": "i.MXRT 10xx",
-    },
-    "11xx": {
-        "name": "11xx",
-        "gpioPad": GPIO_PAD_11XX,
-        "portLabels": [
-            "GPIO1", "GPIO2", "GPIO3", "GPIO4", "GPIO5", "GPIO6", "GPIO13",
-        ],
-        "baseComment": [
-            "// Base address of the IOMUXC block that holds each port's pad",
-            "// registers. The GPIO6 pads sit in the low power domain block and",
-            "// the GPIO13 pads in the always on SNVS block, so the base is per",
-            "// port.",
-        ],
-        "flexpwm": FLEXPWM_11XX,
-        "flexio": FLEXIO_11XX,
-        "padGroups": True,
-        "define": "IMXRT11XX",
-        "title": "i.MXRT 11xx",
-    },
     "imx95": {
         "name": "imx95",
         "gpioPad": GPIO_PAD_IMX95,
@@ -184,9 +120,7 @@ FAMILIES = {
             "// Base address of the IOMUXC block that holds each port's pad",
             "// registers. One block holds every pad on this chip.",
         ],
-        "flexpwm": None,
         "flexio": FLEXIO_IMX95,
-        "padGroups": False,
         "define": "IMX95",
         "title": "i.MX95",
     },
@@ -196,11 +130,9 @@ FAMILIES = {
 def familyGuard(chip):
     """The lines that keep a generated header with the family it describes.
 
-    The pad and daisy chain registers are at different addresses on the 10xx and
-    the 11xx parts, and a driver includes one of these headers by name rather
-    than choosing between them, so without this a build for a family that has no
-    header of its own would mux every pad through another family's registers and
-    say nothing.
+    A driver includes one of these headers by name, so without this a build for
+    another family would mux every pad through the i.MX95 registers and say
+    nothing.
     """
     return [
         "// The pad registers differ per family.",
@@ -215,9 +147,7 @@ def chipFamily(entries):
     for entry in entries:
         if GPIO_PAD_IMX95.match("IOMUXC_" + entry["name"]):
             return "imx95"
-        if GPIO_PAD_11XX.match("IOMUXC_" + entry["name"]):
-            return "11xx"
-    return "10xx"
+    raise SystemExit("not an i.MX95 IOMUXC header: no GPIOn_IO_BITm pad macros")
 
 LICENCE = """/*
  * This file is part of Betaflight.
@@ -252,9 +182,7 @@ def gpioPad(entry, family):
     match = family["gpioPad"].match("IOMUXC_" + entry["name"])
     if not match:
         return None
-    # The always on block has no GPIO_MUX name, so it is the last port.
-    port = int(match.group("port")) if match.group("port") else len(family["portLabels"])
-    return match.group("pad"), port, int(match.group("pin"))
+    return match.group("pad"), int(match.group("port")), int(match.group("pin"))
 
 
 def parse(entries, family):
@@ -424,32 +352,6 @@ def muxTuple(entry):
                                        entry["config"])
 
 
-def emitFlexpwm(rows, chip):
-    """The FlexPWM pads, with the output each pad drives spelled out."""
-    if not rows:
-        return []
-
-    out = [""]
-    out.append("/*")
-    out.append(" * The FlexPWM pads, with the instance, submodule and channel each one")
-    out.append(" * drives. A driver writes the pulse width into the submodule that owns the")
-    out.append(" * pad, so the muxing alone is not enough to put a signal on a pin.")
-    out.append(" */")
-    out.append("static const imxrtFlexpwmPin_t imxrtFlexpwmPads[] = {")
-    for (port, pin), signal, entry in rows:
-        match = chip["flexpwm"].match(signal)
-        if not match:
-            raise SystemExit("cannot read the FlexPWM signal name %s" % signal)
-        out.append("    %s IOMUXC_%s%s" % (padComment(port, pin), entry["prefix"] or "", entry["name"]))
-        out.append(
-            "    { %d, %2d, %s, %s, IMXRT_FLEXPWM_CHANNEL_%s, %s },"
-            % (port - 1, pin, match.group("instance"), int(match.group("submodule")),
-               match.group("channel"), muxTuple(entry))
-        )
-    out.append("};")
-    return out
-
-
 def emitFlexio(rows, chip):
     """The FlexIO pads, with the pin number each pad is."""
     if not rows:
@@ -507,59 +409,9 @@ def emitPadNames(pads, chip, source):
     return "\n".join(out)
 
 
-def padGroupOf(pad):
-    """The group of pads a pad belongs to, from its name.
-
-    Pads are named per group and numbered inside it, so the name minus the
-    number is the group. The always on pads are named one by one instead, but
-    they are one block with one register layout, so they are one group.
-    """
-    name = re.sub(r"_DIG$", "", pad)
-    name = re.sub(r"_[0-9]+$", "", name)
-    if name.startswith("GPIO_SNVS") or name in ("WAKEUP", "PMIC_ON_REQ",
-                                                "PMIC_STBY_REQ"):
-        return "GPIO_SNVS"
-    return name
-
-
-def padGroups(pads, family):
-    """The pad groups this family has, or none when it needs no group at all."""
-    if not family["padGroups"]:
-        return []
-    return sorted({padGroupOf(entry[0]) for entry in pads.values()})
-
-
-def emitPadGroupEnum(groups):
-    """The groups a pad control encoder has to tell apart."""
-    if not groups:
-        return []
-
-    out = [""]
-    out.append("/*")
-    out.append(" * The groups of pads on this family.")
-    out.append(" *")
-    out.append(" * The pad control register does not hold the same fields in every group")
-    out.append(" * on this family. The always on pads have no slew rate and no drive")
-    out.append(" * strength field and put open drain in bit 6, the low power domain pads")
-    out.append(" * put open drain in bit 5, and the main block pads put it in bit 4. Inside")
-    out.append(" * the main block the vendor header gives bit 1 and bits 3:2 two meanings,")
-    out.append(" * drive strength with a pull enable and select, or a pull drive with a")
-    out.append(" * pull select, and which one a pad has is a property of its group. So a")
-    out.append(" * pad control value cannot be built from the wanted configuration alone,")
-    out.append(" * and the group comes with each pad in the table below.")
-    out.append(" */")
-    out.append("typedef enum {")
-    out.append("    IMXRT_PAD_GROUP_NONE = 0,")
-    for group in groups:
-        out.append("    IMXRT_PAD_GROUP_%s," % group)
-    out.append("} imxrtPadGroup_e;")
-    return out
-
-
 def emitPadGrid(pads, bases, family):
     """Every GPIO capable pad's registers, indexed by port and pin."""
     labels = family["portLabels"]
-    withGroup = family["padGroups"]
 
     out = [""]
     out.append("// Pad registers for every GPIO capable pad, indexed by port and pin.")
@@ -578,12 +430,11 @@ def emitPadGrid(pads, bases, family):
                 continue
             name, mux, mode, config = entry
             base = bases[port - 1]
-            # A family whose pad control register has one layout everywhere
-            # needs no group, so the field is written as a plain zero.
-            group = ("IMXRT_PAD_GROUP_%s" % padGroupOf(name)) if withGroup else "0"
+            # The pad control register has one layout on every pad, so the
+            # group field is written as a plain zero.
             out.append(
-                "        { 0x%03x, 0x%03x, %d, %s }, // IO%02d %s"
-                % (mux - base, config - base, mode, group, pin, name)
+                "        { 0x%03x, 0x%03x, %d, 0 }, // IO%02d %s"
+                % (mux - base, config - base, mode, pin, name)
             )
         out.append("    },")
     out.append("};")
@@ -629,15 +480,13 @@ def emitFamily(entries, pads, bases, chip, source):
     out.append(
         "static const uint32_t nxpIomuxPortBase[NXP_IOMUX_PORT_COUNT] = {"
     )
-    # The addresses, not the vendor symbols IOMUXC_BASE, IOMUXC_LPSR_BASE and
-    # IOMUXC_SNVS_BASE that carry them. This table is included by every driver
+    # The addresses, not the vendor IOMUXC_BASE symbol that carries them. This table is included by every driver
     # that muxes a pin, and their host tests stand in for the vendor CMSIS
     # headers, so naming the symbols would put the same addresses back in eight
     # test headers instead of one generated one.
     for label, base in zip(labels, bases):
         out.append("    0x%08xu, // %s" % (base, label))
     out.append("};")
-    out.extend(emitPadGroupEnum(padGroups(pads, chip)))
     out.extend(emitPadGrid(pads, bases, chip))
 
     out.append("")
@@ -666,7 +515,6 @@ def emitFamily(entries, pads, bases, chip, source):
                 % (port - 1, pin, instance, family, role, muxTuple(entry))
             )
         out.append("};")
-    out.extend(emitFlexpwm(tables.get("FLEXPWM", []), chip))
     out.extend(emitFlexio(tables.get("FLEXIO", []), chip))
 
     out.append("")

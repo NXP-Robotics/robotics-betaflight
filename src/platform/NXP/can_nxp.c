@@ -158,131 +158,8 @@ static const canCapability_t canCapability[CANDEV_COUNT] = {
     [CANDEV_5] = { NXP_CLK_CAN5, 96, true, true, false, CAN_RX_FIFO },
 };
 
-#elif defined(IMXRT11XX)
-
-// The af column is unused; muxing comes from nxpFlexcanPins.
-const canHardware_t canHardware[CANDEV_COUNT] = {
-    {
-        .device = CANDEV_1,
-        .reg = (canResource_t *)CAN1,
-        .txPins = {
-            { DEFIO_TAG_E(GPIO_AD_06), 0 },
-            { DEFIO_TAG_E(GPIO_DISP_B2_12), 0 },
-            { DEFIO_TAG_E(GPIO_DISP_B2_14), 0 },
-        },
-        .rxPins = {
-            { DEFIO_TAG_E(GPIO_AD_07), 0 },
-            { DEFIO_TAG_E(GPIO_DISP_B2_13), 0 },
-            { DEFIO_TAG_E(GPIO_DISP_B2_15), 0 },
-        },
-        .irq0 = CAN1_IRQn,
-        .irq1 = CAN1_ERROR_IRQn,
-    },
-    {
-        .device = CANDEV_2,
-        .reg = (canResource_t *)CAN2,
-        .txPins = {
-            { DEFIO_TAG_E(GPIO_AD_00), 0 },
-            { DEFIO_TAG_E(GPIO_AD_30), 0 },
-        },
-        .rxPins = {
-            { DEFIO_TAG_E(GPIO_AD_01), 0 },
-            { DEFIO_TAG_E(GPIO_AD_31), 0 },
-        },
-        .irq0 = CAN2_IRQn,
-        .irq1 = CAN2_ERROR_IRQn,
-    },
-    {
-        .device = CANDEV_3,
-        .reg = (canResource_t *)CAN3,
-        .txPins = {
-            { DEFIO_TAG_E(GPIO_LPSR_00), 0 },
-            { DEFIO_TAG_E(GPIO_LPSR_06), 0 },
-            { DEFIO_TAG_E(GPIO_LPSR_08), 0 },
-        },
-        .rxPins = {
-            { DEFIO_TAG_E(GPIO_LPSR_01), 0 },
-            { DEFIO_TAG_E(GPIO_LPSR_07), 0 },
-            { DEFIO_TAG_E(GPIO_LPSR_09), 0 },
-        },
-        .irq0 = CAN3_IRQn,
-        .irq1 = CAN3_ERROR_IRQn,
-    },
-};
-
-static const canCapability_t canCapability[CANDEV_COUNT] = {
-    [CANDEV_1] = { NXP_CLK_CAN1, 64, true, true, false, CAN_RX_FIFO },
-    [CANDEV_2] = { NXP_CLK_CAN2, 64, true, true, false, CAN_RX_FIFO },
-    [CANDEV_3] = { NXP_CLK_CAN3, 64, true, true, false, CAN_RX_FIFO },
-};
-
-#elif defined(IMXRT10XX)
-
-// The af column is unused; muxing comes from nxpFlexcanPins.
-const canHardware_t canHardware[CANDEV_COUNT] = {
-    {
-        .device = CANDEV_1,
-        .reg = (canResource_t *)CAN1,
-        .txPins = {
-            { DEFIO_TAG_E(GPIO_EMC_17), 0 },
-            { DEFIO_TAG_E(GPIO_AD_B1_08), 0 },
-            { DEFIO_TAG_E(GPIO_B0_02), 0 },
-            { DEFIO_TAG_E(GPIO_SD_B1_02), 0 },
-        },
-        .rxPins = {
-            { DEFIO_TAG_E(GPIO_EMC_18), 0 },
-            { DEFIO_TAG_E(GPIO_AD_B1_09), 0 },
-            { DEFIO_TAG_E(GPIO_B0_03), 0 },
-            { DEFIO_TAG_E(GPIO_SD_B1_03), 0 },
-        },
-        .irq0 = CAN1_IRQn,
-        .irq1 = CAN1_IRQn,
-    },
-    {
-        .device = CANDEV_2,
-        .reg = (canResource_t *)CAN2,
-        .txPins = {
-            { DEFIO_TAG_E(GPIO_EMC_09), 0 },
-            { DEFIO_TAG_E(GPIO_AD_B0_02), 0 },
-            { DEFIO_TAG_E(GPIO_AD_B0_14), 0 },
-            { DEFIO_TAG_E(GPIO_B1_08), 0 },
-        },
-        .rxPins = {
-            { DEFIO_TAG_E(GPIO_EMC_10), 0 },
-            { DEFIO_TAG_E(GPIO_AD_B0_03), 0 },
-            { DEFIO_TAG_E(GPIO_AD_B0_15), 0 },
-            { DEFIO_TAG_E(GPIO_B1_09), 0 },
-        },
-        .irq0 = CAN2_IRQn,
-        .irq1 = CAN2_IRQn,
-    },
-    {
-        .device = CANDEV_3,
-        .reg = (canResource_t *)CAN3,
-        .txPins = {
-            { DEFIO_TAG_E(GPIO_EMC_36), 0 },
-            { DEFIO_TAG_E(GPIO_AD_B0_10), 0 },
-            { DEFIO_TAG_E(GPIO_AD_B0_14), 0 },
-        },
-        .rxPins = {
-            { DEFIO_TAG_E(GPIO_EMC_37), 0 },
-            { DEFIO_TAG_E(GPIO_AD_B0_11), 0 },
-            { DEFIO_TAG_E(GPIO_AD_B0_15), 0 },
-        },
-        .irq0 = CAN3_IRQn,
-        .irq1 = CAN3_IRQn,
-    },
-};
-
-// One interrupt vector per controller, so irq1 repeats irq0 above.
-static const canCapability_t canCapability[CANDEV_COUNT] = {
-    [CANDEV_1] = { NXP_CLK_CAN1, 64, false, false, true, CAN_RX_FIFO },
-    [CANDEV_2] = { NXP_CLK_CAN2, 64, false, false, true, CAN_RX_FIFO },
-    [CANDEV_3] = { NXP_CLK_CAN3, 64, true,  false, true, CAN_RX_FIFO },
-};
-
 #else
-#error "Unsupported NXP family: no FlexCAN capability table (add the family block here)"
+#error "Unsupported NXP family: no FlexCAN capability table, only IMX95 is supported"
 #endif
 
 // The clock entry is NXP_CLK_CAN1 plus the device index.
@@ -290,8 +167,7 @@ static const canCapability_t canCapability[CANDEV_COUNT] = {
 STATIC_ASSERT(NXP_CLK_COUNT - NXP_CLK_CAN1 >= CANDEV_COUNT,
               clock_enum_needs_one_entry_per_flexcan_instance);
 #else
-STATIC_ASSERT(NXP_CLK_GPT1 - NXP_CLK_CAN1 >= CANDEV_COUNT,
-              clock_enum_needs_one_entry_per_flexcan_instance);
+#error "Unsupported NXP family: no FlexCAN clock entries, only IMX95 is supported"
 #endif
 
 // With MCR[RFEN] set and CTRL2[RFFN] zero the FIFO owns buffers 0 to 5 (output
@@ -332,8 +208,7 @@ STATIC_ASSERT(CAN_FIRST_FREE_MB + 1u + CAN_TX_WINDOW <= 32u,
 #define CAN_ECC_RAM2_START      0xC20u
 #define CAN_ECC_RAM2_END        0x3200u
 #else
-#define CAN_ECC_RAM2_START      0xF28u
-#define CAN_ECC_RAM2_END        0x1000u
+#error "Unsupported NXP family: no FlexCAN ECC RAM ranges, only IMX95 is supported"
 #endif
 
 // Bit timing: 16 quanta per bit sampled at 87.5%; fields hold quanta minus one,
@@ -509,7 +384,7 @@ static FAST_IRQ_HANDLER void canTxArm(canDevice_e device)
         | (loaded ? 1u << (canTxMailbox(device) + loaded - 1u) : 0u);
 }
 
-// Mask every vector that can reach canTxKick(), both on the 11xx.
+// Mask every vector that can reach canTxKick(), both the message and the error vector.
 static void canIrqMask(const canDevice_t *pDev)
 {
     NVIC_DisableIRQ((IRQn_Type)pDev->irq0);
@@ -843,7 +718,7 @@ static FAST_IRQ_HANDLER void canDrainRxFifo(canDevice_e device)
     (void)can->TIMER;
 }
 
-// Handler for both vectors; no error source is unmasked, so the 11xx error vector stays quiet.
+// Handler for both vectors; no error source is unmasked, so the error vector stays quiet.
 FAST_IRQ_HANDLER void canIrqHandler(canDevice_e device)
 {
     canDevice_t *const pDev = &canDevice[device];
@@ -1035,7 +910,7 @@ FAST_IRQ_HANDLER void CAN3_IRQHandler(void)
     canIrqHandler(CANDEV_3);
 }
 
-#if defined(IMXRT11XX) || defined(IMX95)
+#if defined(IMX95)
 
 FAST_IRQ_HANDLER void CAN1_ERROR_IRQHandler(void)
 {

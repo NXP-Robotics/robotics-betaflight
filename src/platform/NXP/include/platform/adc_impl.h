@@ -23,23 +23,6 @@
 
 #include <stdint.h>
 
-#if defined(IMXRT11XX)
-// The LPADC reference is 1.825 V; with CMDL[CSCALE] clear the input is scaled by
-// 30/64, giving 3.893 V full scale. A board with unscaled inputs sets
-// IMXRT_ADC_INPUT_SCALED to 0.
-#ifndef IMXRT_ADC_INPUT_SCALED
-#define IMXRT_ADC_INPUT_SCALED  1
-#endif
-
-#if IMXRT_ADC_INPUT_SCALED
-#define IMXRT_ADC_CMDL_SCALE    0
-#define IMXRT_ADC_FULL_SCALE_MV 3893
-#else
-#define IMXRT_ADC_CMDL_SCALE    ADC_CMDL_CSCALE_MASK
-#define IMXRT_ADC_FULL_SCALE_MV 1825
-#endif
-#endif // IMXRT11XX
-
 #ifdef USE_ADC_INTERNAL
 
 // The raw core temperature count adcGetValue() returns for ADC_TEMPSENSOR.

@@ -90,35 +90,6 @@
 #define NXP_LPSPI_CLOCK_HZ          133333333u
 #endif
 
-#elif defined(IMXRT10XX)
-
-#define NXP_GPIO_PORT_COUNT         5   // GPIO1..GPIO5 (GPIO6..9 alias the same pads)
-#define NXP_LPUART_COUNT            8
-
-#define NXP_EDMA_CHANNEL_COUNT      32
-#define NXP_HAS_EDMA5               0
-#define NXP_HAS_CLASSIC_ADC         1
-#define NXP_HAS_FLEXIO_UART         0
-
-// Boot ROM API table pointer, at a fixed address on the 10xx parts.
-#define IMXRT_BOOTLOADER_TREE_ADDR  0x0020001cu
-
-#elif defined(IMXRT11XX)
-
-// GPIO1..GPIO6 are ports A..F and GPIO13 is port G; GPIO7..GPIO12 alias GPIO1..GPIO6.
-#define NXP_GPIO_PORT_COUNT         7
-#define NXP_LPUART_COUNT            12
-
-#define NXP_EDMA_CHANNEL_COUNT      32
-#define NXP_HAS_EDMA5               0
-#define NXP_HAS_CLASSIC_ADC         0
-
-// The 108 MHz DShot root misses 115200, so a PIOUART needs a FlexIO instance without motors.
-#define NXP_HAS_FLEXIO_UART         1
-#define NXP_FLEXIO_UART_CLOCK_HZ    48000000u
-
-// The ROM API table address depends on silicon revision; see romapi_imxrt.c.
-
 #else
-#error "Unsupported NXP family: define IMX95, IMXRT10XX or IMXRT11XX (or add the family block here)"
+#error "Unsupported NXP family: only IMX95 is supported"
 #endif

@@ -121,24 +121,8 @@ static inline const nxpPinMux_t *nxpPinMuxFind(const nxpSignalPin_t *table,
 #define NXP_PIN_MUX(table, instance, role, pin) \
     nxpPinMuxFind((table), ARRAYLEN(table), (instance), (role), (pin))
 
-// FlexPWM and FlexIO tables are searched by pin and give what the pad is wired
-// to inside the chip.
-
-// FlexPWM submodule outputs; X shares the reload point, so it has no pulse width of its own.
-typedef enum {
-    IMXRT_FLEXPWM_CHANNEL_A = 0,
-    IMXRT_FLEXPWM_CHANNEL_B,
-    IMXRT_FLEXPWM_CHANNEL_X,
-} imxrtFlexpwmChannel_e;
-
-typedef struct imxrtFlexpwmPin_s {
-    uint8_t port;           // 0 is GPIO1, which Betaflight calls port A
-    uint8_t pin;
-    uint8_t instance;       // 1 is FlexPWM1
-    uint8_t submodule;
-    uint8_t channel;        // imxrtFlexpwmChannel_e
-    nxpPinMux_t mux;
-} imxrtFlexpwmPin_t;
+// The FlexIO table is searched by pin and gives what the pad is wired to inside
+// the chip.
 
 typedef struct nxpFlexioPin_s {
     uint8_t port;
@@ -147,24 +131,6 @@ typedef struct nxpFlexioPin_s {
     uint8_t flexioPin;      // FlexIO pin number, which is not a shifter number
     nxpPinMux_t mux;
 } nxpFlexioPin_t;
-
-// A pad has at most one FlexPWM output, so the pin is the whole key.
-static inline const imxrtFlexpwmPin_t *imxrtFlexpwmPinFind(const imxrtFlexpwmPin_t *table,
-                                                           size_t count,
-                                                           ioTag_t pin)
-{
-    if (!pin) {
-        return NULL;
-    }
-
-    for (size_t i = 0; i < count; i++) {
-        if (table[i].port == DEFIO_TAG_GPIOID(pin) && table[i].pin == DEFIO_TAG_PIN(pin)) {
-            return &table[i];
-        }
-    }
-
-    return NULL;
-}
 
 // A pad can be a pin of two different FlexIO instances, on two different mux
 // modes, so the instance is part of the key here.
@@ -186,9 +152,6 @@ static inline const nxpFlexioPin_t *nxpFlexioPinFind(const nxpFlexioPin_t *table
 
     return NULL;
 }
-
-#define IMXRT_FLEXPWM_PIN(table, pin) \
-    imxrtFlexpwmPinFind((table), ARRAYLEN(table), (pin))
 
 #define NXP_FLEXIO_PIN(table, instance, pin) \
     nxpFlexioPinFind((table), ARRAYLEN(table), (instance), (pin))

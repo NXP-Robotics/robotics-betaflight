@@ -43,7 +43,7 @@ _Min_Stack_Size = __stack_size;
 __flash_start = ORIGIN(FLASH_CONFIG_BLOCK);
 PROVIDE(__flash_size = ORIGIN(FLASH_CONFIG) + LENGTH(FLASH_CONFIG) - ORIGIN(FLASH_CONFIG_BLOCK));
 
-/* Where the boot ROM reads the FlexSPI configuration block: 0 on the 10xx, 0x400 on the 11xx. */
+/* Where a boot ROM reads the FlexSPI configuration block; unused on the i.MX95, where __has_boot_rom is 0. */
 __fcb_offset = DEFINED(__fcb_offset) ? __fcb_offset : 0;
 
 SECTIONS
@@ -82,7 +82,7 @@ SECTIONS
     {
         /* Any flash writer code or constant caught here fails the ASSERT at the end. */
         __flash_writer_left_in_flash_start = .;
-        *flexspi_nor_imxrt.o(.text .text* .rodata .rodata*)
+        *flexspi_nor_imx95.o(.text .text* .rodata .rodata*)
         __flash_writer_left_in_flash_end = .;
 
         /* Third party modules stay in flash. */
@@ -339,7 +339,7 @@ ASSERT(!__has_boot_rom || SIZEOF(.flash_config) == 0x200,
 ASSERT(__fcb_offset + SIZEOF(.flash_config) <= 0x1000,
        "the FlexSPI configuration block must end before the image vector table, see __fcb_offset")
 ASSERT(!__has_boot_rom || SIZEOF(.ivt) == 0x30,
-       "the image vector table plus boot data must be 48 bytes, see xip/image_vector_table.c")
+       "the image vector table plus boot data must be 48 bytes, see the .boot_hdr.ivt and .boot_data sections")
 ASSERT(!__has_boot_rom || ADDR(.ivt) - ORIGIN(FLASH_CONFIG_BLOCK) == 0x1000,
        "the image vector table must start 0x1000 into flash, see the FLASH_IVT region")
 
@@ -358,9 +358,9 @@ ASSERT(__flash_image_end >= LOADADDR(.itcm_text) + SIZEOF(.itcm_text)
 
 /* The TCMs are only as big as the FlexRAM banks the reset handler gives them. */
 ASSERT(LENGTH(ITCM) == __flexram_itcm_size,
-       "LENGTH(ITCM) must equal the ITCM size set in startup/startup_imxrt*.S")
+       "LENGTH(ITCM) must equal the ITCM size the family linker script sets in __flexram_itcm_size")
 ASSERT(LENGTH(DTCM) == __flexram_dtcm_size,
-       "LENGTH(DTCM) must equal the DTCM size set in startup/startup_imxrt*.S")
+       "LENGTH(DTCM) must equal the DTCM size the family linker script sets in __flexram_dtcm_size")
 
 ASSERT(__target_flash_size * 1024 == __flash_size,
        "TARGET_FLASH_SIZE or MCU_FLASH_SIZE, in KB, must equal the flash this script describes")
@@ -376,4 +376,4 @@ ASSERT(__stack_limit >= __bss_end, "DTCM overflowed: data, bss and stack do not 
 ASSERT(__itcm_end + 8K <= ORIGIN(ITCM) + LENGTH(ITCM),
        "ITCM nearly full: remove lines from the second .itcm_text block in link/nxp_itcm256k_sections.ld")
 ASSERT(__flash_writer_left_in_flash_end == __flash_writer_left_in_flash_start,
-       "flexspi_nor_imxrt.c left code or constants in flash: every function in it must be RAMFUNC")
+       "flexspi_nor_imx95.c left code or constants in flash: every function in it must be OCRAM_CODE")

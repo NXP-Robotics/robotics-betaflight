@@ -40,24 +40,8 @@
 #ifndef TARGET_IO_PORTE
 #define TARGET_IO_PORTE 0x0003ffff
 #endif
-#elif defined(IMXRT11XX)
-// GPIO1 to GPIO6 and GPIO13; port G is the always on block.
-#define TARGET_IO_PORTA 0xffffffff
-#define TARGET_IO_PORTB 0xffffffff
-#define TARGET_IO_PORTC 0xffffffff
-#define TARGET_IO_PORTD 0xffffffff
-#define TARGET_IO_PORTE 0x0001ffff
-#define TARGET_IO_PORTF 0x0000ffff
-#define TARGET_IO_PORTG 0x00001fff
-#elif defined(IMXRT10XX)
-// GPIO1 to GPIO5.
-#define TARGET_IO_PORTA 0xffffffff
-#define TARGET_IO_PORTB 0xffffffff
-#define TARGET_IO_PORTC 0x0fffffff
-#define TARGET_IO_PORTD 0xffffffff
-#define TARGET_IO_PORTE 0x00000007
 #else
-#error "Unsupported NXP family: no bonded pad masks for the GPIO ports"
+#error "Unsupported NXP family: no bonded pad masks for the GPIO ports, only IMX95 is supported"
 #endif
 
 // The unused pin sweep would float unnamed XIP flash pads and fault the next fetch.
@@ -68,7 +52,7 @@
 // 20 ms at 1 Mbit, so serial passthrough survives a host that pauses on USB.
 #define UART_RX_BUFFER_SIZE 2048
 
-// LPUART1..LPUART8, and four more on the 11xx, where LPUART11 and LPUART12 have no eDMA.
+// LPUART1..LPUART8.
 #define USE_UART1
 #define USE_UART2
 #define USE_UART3
@@ -77,12 +61,6 @@
 #define USE_UART6
 #define USE_UART7
 #define USE_UART8
-#if defined(IMXRT11XX)
-#define USE_UART9
-#define USE_UART10
-#define USE_UART11
-#define USE_UART12
-#endif
 // serial_uart_impl.h needs an AF trait; the mux comes from the generated pin table, so af is unused.
 #define UART_TRAIT_AF_PORT 1
 #define UARTHARDWARE_MAX_PINS 6
@@ -116,18 +94,16 @@
 
 #define USE_ADC
 
-// Core temperature from TEMPMON (10xx) or TMPSNS (11xx); there is no band gap channel.
+// Core temperature from the System Manager; there is no band gap channel.
 #define USE_ADC_INTERNAL
 
-#define USE_VCP
-
-// Config in the last boot flash sectors, written through the boot ROM FlexSPI NOR API in
-// 256 byte pages of 4096 byte sectors. The ROM reads its source a word at a time.
+// Config in the NOR storage partition, written by flexspi_nor_imx95.c in 256 byte
+// pages of 4096 byte sectors, a word at a time.
 #define CONFIG_IN_FLASH
 #define FLASH_CONFIG_STREAMER_BUFFER_SIZE   256
 #define FLASH_CONFIG_BUFFER_TYPE            uint32_t
 
-// Motor outputs are driven by FlexIO (DShot) and FlexPWM, so the timer and RCC
+// Motor outputs are driven by FlexIO (DShot) and TPM, so the timer and RCC
 // layers do not exist on this platform.
 #undef USE_TIMER
 #undef USE_RCC
@@ -176,9 +152,6 @@
 #ifndef AFATFS_NUM_CACHE_SECTORS
 #define AFATFS_NUM_CACHE_SECTORS 32
 #endif
-
-// A boot mode of its own, in usb/usb_msc_imxrt.c.
-#define USE_USB_MSC
 
 // Burst DShot is an STM32 timer and DMA feature.
 #undef USE_DSHOT_DMAR

@@ -229,8 +229,8 @@ LOAD obj/main/T/drivers/empty.o
                 0x2003e000                __stack_limit = (__stack_top - __stack_size)
                 0x20481000                __ocram2_end = .
 
- .text.tu_fifo_count
-                0x60002000       0x2c obj/main/T/./lib/modules/tinyusb/src/common/tusb_fifo.o
+ .text.metal_list_add
+                0x60002000       0x2c obj/main/T/./lib/modules/libmetal/lib/common/list.o
  .text.taskMain 0x60003000       0x40 obj/main/T/fc/tasks.o
  .text.constrainf
                 0x00000100      0x2a0 obj/main/T/common/maths.o
@@ -244,7 +244,7 @@ LOAD obj/main/T/drivers/empty.o
     placements = parse_map(mapfile)
     assert len(placements) == 5, placements
     warnings = check(rules, placements, flash, MAP_LOAD.findall(mapfile))
-    # maths.o is claimed and in ITCM, and tusb_fifo.o matches the */common/*.o
+    # maths.o is claimed and in ITCM, and list.o matches the */common/*.o
     # claim but the flash rule for the third party modules comes first and wins,
     # so neither is reported, nor is the libm member claimed and in ITCM.
     # dcd.o is excluded from that flash rule, so its ITCM claim stands and it is

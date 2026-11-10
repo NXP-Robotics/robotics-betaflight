@@ -25,10 +25,6 @@
 // generated per family tables.
 #if defined(IMX95)
 #include "iomux_pad_def_imx95.h"
-#elif defined(IMXRT11XX)
-#include "iomux_pad_def_imxrt11xx.h"
-#elif defined(IMXRT10XX)
-#include "iomux_pad_def_imxrt10xx.h"
 #else
-#error "Unsupported i.MXRT family: no pad table (add the family include here)"
+#error "Unsupported NXP family: no pad table, only IMX95 is supported"
 #endif
