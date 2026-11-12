@@ -70,6 +70,7 @@ MCU_COMMON_SRC += \
             NXP/flexspi_nor_imx95.c \
             NXP/io_imx95.c \
             NXP/scmi_imx95.c \
+            NXP/sdio_usdhc.c \
             NXP/serial_flexio_nxp.c \
             NXP/system_imx95.c \
             NXP/tpm_imx95.c

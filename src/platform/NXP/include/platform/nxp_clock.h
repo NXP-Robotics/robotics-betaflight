@@ -82,6 +82,10 @@ typedef enum {
     NXP_CLK_CAN4,
     NXP_CLK_CAN5,
 
+    NXP_CLK_USDHC1,
+    NXP_CLK_USDHC2,
+    NXP_CLK_USDHC3,
+
     // The time base, read only.
     NXP_CLK_TSTMR2,
 

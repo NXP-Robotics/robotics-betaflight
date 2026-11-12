@@ -86,6 +86,9 @@ static const uint8_t nxpClockRoot[NXP_CLK_COUNT] = {
     [NXP_CLK_CAN3]    = 80,
     [NXP_CLK_CAN4]    = 81,
     [NXP_CLK_CAN5]    = 82,
+    [NXP_CLK_USDHC1]  = 117,
+    [NXP_CLK_USDHC2]  = 118,
+    [NXP_CLK_USDHC3]  = 119,
     [NXP_CLK_TSTMR2]  = 115,
 };
 
@@ -142,9 +145,9 @@ bool nxpClockGateEnable(nxpClock_e peripheral)
         nxpClockStatus[peripheral] = scmiClockEnable(SCMI_CLOCK_ROOT(nxpClockRoot[peripheral]));
     }
 
-    // The System Manager grants an LPUART, LPSPI, LPI2C or FlexCAN clock only to the agent that owns the instance.
+    // The System Manager grants an LPUART, LPSPI, LPI2C, FlexCAN or USDHC clock only to the agent that owns the instance.
     if (nxpClockStatus[peripheral] == SCMI_DENIED
-        && (peripheral <= NXP_CLK_LPI2C8 || (peripheral >= NXP_CLK_CAN1 && peripheral <= NXP_CLK_CAN5))) {
+        && (peripheral <= NXP_CLK_LPI2C8 || (peripheral >= NXP_CLK_CAN1 && peripheral <= NXP_CLK_USDHC3))) {
         return false;
     }
 

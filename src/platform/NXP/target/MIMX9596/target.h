@@ -55,11 +55,15 @@
 // eDMA setup costs about ten interrupt entries; the interrupt path takes one per byte.
 #define I2C_DMA_MIN_LEN 10
 
-// The M7 has no USB or SD card; the configuration is kept in the NOR storage partition.
+// The M7 has no USB; the configuration is kept in the NOR storage partition.
 #undef USE_VCP
 #undef USE_USB_MSC
+
+// The SD card is built only for a board config that names its USDHC.
+#ifndef SDIO_DEVICE
 #undef USE_SDCARD
 #undef USE_SDCARD_SDIO
+#endif
 
 // Restores the configuration backup at boot when a save was cut short.
 #define ENABLE_CONFIG_FLASH_INIT
