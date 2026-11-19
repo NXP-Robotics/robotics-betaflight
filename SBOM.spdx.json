@@ -1,0 +1,82 @@
+{
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "spdxVersion": "SPDX-2.3",
+  "creationInfo": {
+    "created": "2026-11-19T12:24:02Z",
+    "creators": [
+      "Organization: NXP"
+    ],
+    "licenseListVersion": "3.28"
+  },
+  "name": "robotics-betaflight-0.8.0",
+  "dataLicense": "CC0-1.0",
+  "documentNamespace": "https://nxp.com/spdx/30de1d6b-ea69-4fa7-8ea9-608260d64efc",
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-package-30de1d6b-ea69-4fa7-8ea9-608260d64efc",
+      "name": "robotics-betaflight",
+      "versionInfo": "0.8.0",
+      "licenseConcluded": "(GPL-3.0-only)",
+      "licenseDeclared": "(GPL-3.0-only)",
+      "downloadLocation": "https://github.com/NXP-Robotics/robotics-betaflight",
+      "originator": "Organization: NXP",
+      "supplier": "NOASSERTION",
+      "externalRefs": [],
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-package-b772c4c1-59a0-4616-8c42-a2c8c6df848f",
+      "name": "betaflight",
+      "versionInfo": "2026.6.2",
+      "licenseConcluded": "GPL-3.0-only",
+      "licenseDeclared": "GPL-3.0-only",
+      "homepage": "https://github.com/betaflight/betaflight",
+      "downloadLocation": "NOASSERTION",
+      "originator": "Organization: unknown",
+      "supplier": "NOASSERTION",
+      "externalRefs": [],
+      "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-package-84a9e6e1-b8fe-4228-aa53-d7bebf268b1c",
+      "name": "Google C++ Testing Framework",
+      "versionInfo": "v1.14.0",
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseDeclared": "BSD-3-Clause",
+      "homepage": "https://github.com/google/googletest/",
+      "downloadLocation": "NOASSERTION",
+      "originator": "Organization: google",
+      "supplier": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "OTHER",
+          "referenceLocator": "72fa8ea0-ae5f-47a4-97c7-313f70e199e4",
+          "referenceType": "BlackDuck-ComponentOrigin"
+        },
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:github/google/googletest@v1.14.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-package-30de1d6b-ea69-4fa7-8ea9-608260d64efc"
+    },
+    {
+      "spdxElementId": "SPDXRef-package-30de1d6b-ea69-4fa7-8ea9-608260d64efc",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-package-84a9e6e1-b8fe-4228-aa53-d7bebf268b1c"
+    },
+    {
+      "spdxElementId": "SPDXRef-package-30de1d6b-ea69-4fa7-8ea9-608260d64efc",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-package-b772c4c1-59a0-4616-8c42-a2c8c6df848f"
+    }
+  ]
+}
