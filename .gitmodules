@@ -1,7 +1,6 @@
 [submodule "config"]
 	path = src/config
-	url = https://bitbucket.sw.nxp.com/scm/tars/robotics-betaflight-config.git
-	branch = navq95_robotics_sdk_support
+	url = https://github.com/NXP-Robotics/robotics-betaflight-config
 	ignore = dirty
 [submodule "lib/modules/pico-sdk"]
 	path = lib/modules/pico-sdk
