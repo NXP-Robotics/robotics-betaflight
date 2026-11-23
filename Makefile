@@ -89,6 +89,8 @@ AUTOHYDRATE_SUBMODULES := $(shell \
                 END { for (n in paths) if (updates[n] != "none") print paths[n] }' )
 AUTOHYDRATE_STAMPS := $(addsuffix /.git,$(AUTOHYDRATE_SUBMODULES))
 
+.NOTPARALLEL: $(AUTOHYDRATE_STAMPS)
+
 # MCU .mk files opt in to the DroneCAN source fan-out with
 #   LIB_SUBMODULES += $(DRONECAN_LIB_DIR)
 # The hydration above is independent — it keeps the submodule present on
