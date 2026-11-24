@@ -70,7 +70,9 @@ void IOInitGlobal(void)
     for (unsigned port = 0; port < ARRAYLEN(ioDefUsedMask); port++) {
         for (unsigned pin = 0; pin < DEFIO_PORT_PINS; pin++) {
             if (ioDefUsedMask[port] & (1u << pin)) {
-                ioRec->gpio = (gpioResource_t *)gpioPorts[port];
+                // No block for a port the System Manager keeps; its pads only go to peripherals.
+                const bool granted = NXP_GPIO_INSTANCE_MASK & (1u << (port + 1));
+                ioRec->gpio = granted ? (gpioResource_t *)gpioPorts[port] : NULL;
                 // An index, not a mask: pin 31 would not fit the 16 bit field.
                 ioRec->pin = pin;
                 ioRec++;
@@ -108,14 +110,26 @@ int IO_GPIOPortIdx(IO_t io)
     }
 
     const RGPIO_Type *gpio = ioGpio(io);
-    for (unsigned port = 0; port < ARRAYLEN(gpioPorts); port++) {
-        if (gpioPorts[port] == gpio) {
+    if (gpio) {
+        for (unsigned port = 0; port < ARRAYLEN(gpioPorts); port++) {
+            if (gpioPorts[port] == gpio) {
+                return port;
+            }
+        }
+        return -1;
+    }
+
+    // A pin of a port without its block is found by its place in ioRecs.
+    const unsigned index = (const ioRec_t *)io - ioRecs;
+    for (unsigned port = 0; port < ARRAYLEN(ioDefUsedMask); port++) {
+        if (index >= ioDefUsedOffset[port] && index < ioDefUsedOffset[port] + (unsigned)popcount(ioDefUsedMask[port])) {
             return port;
         }
     }
 
     return -1;
 }
+
 
 int IO_GPIOPinIdx(IO_t io)
 {
@@ -128,7 +142,7 @@ int IO_GPIOPinIdx(IO_t io)
 
 FAST_CODE bool IORead(IO_t io)
 {
-    if (!io) {
+    if (!io || !ioGpio(io)) {
         return false;
     }
 
@@ -137,7 +151,7 @@ FAST_CODE bool IORead(IO_t io)
 
 FAST_CODE void IOWrite(IO_t io, bool hi)
 {
-    if (!io) {
+    if (!io || !ioGpio(io)) {
         return;
     }
 
@@ -150,7 +164,7 @@ FAST_CODE void IOWrite(IO_t io, bool hi)
 
 FAST_CODE void IOHi(IO_t io)
 {
-    if (!io) {
+    if (!io || !ioGpio(io)) {
         return;
     }
 
@@ -159,7 +173,7 @@ FAST_CODE void IOHi(IO_t io)
 
 FAST_CODE void IOLo(IO_t io)
 {
-    if (!io) {
+    if (!io || !ioGpio(io)) {
         return;
     }
 
@@ -168,7 +182,7 @@ FAST_CODE void IOLo(IO_t io)
 
 FAST_CODE void IOToggle(IO_t io)
 {
-    if (!io) {
+    if (!io || !ioGpio(io)) {
         return;
     }
 
@@ -180,6 +194,11 @@ FAST_CODE void IOToggle(IO_t io)
 void IOConfigGPIO(IO_t io, ioConfig_t cfg)
 {
     if (!io) {
+        return;
+    }
+
+    // Without its RGPIO block a pad cannot be a GPIO, so only its pad settings may change.
+    if (!ioGpio(io) && IOCFG_MODE(cfg) != IOCFG_MODE_AF) {
         return;
     }
 

@@ -55,6 +55,12 @@
 #define NXP_LPUART_INSTANCE_MASK    0x1fe
 #endif
 
+// Bit n set lets the M7 drive GPIOn. A block it is not granted is never accessed; its pads
+// still work through their peripherals.
+#ifndef NXP_GPIO_INSTANCE_MASK
+#define NXP_GPIO_INSTANCE_MASK      0x3e
+#endif
+
 // Bit n set lets the M7 drive TPMn.
 #ifndef NXP_TPM_INSTANCE_MASK
 #define NXP_TPM_INSTANCE_MASK       0x7e

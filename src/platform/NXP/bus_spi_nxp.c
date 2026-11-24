@@ -20,8 +20,9 @@
  */
 
 /*
- * LPSPI master driver for the NXP parts. Chip select is a GPIO driven by the bus
- * layer, frames are one byte each with TCR CONT clear.
+ * LPSPI master driver for the NXP parts. Frames are one byte each. A chip select pad that
+ * can carry one of the bus's PCS signals is driven by the module, holding PCS asserted
+ * with TCR CONT across a segment list; any other chip select is a GPIO driven by the bus layer.
  */
 
 #include <stdbool.h>
@@ -32,6 +33,7 @@
 
 #ifdef USE_SPI
 
+#include "common/maths.h"
 #include "common/utils.h"
 #include "drivers/bus.h"
 #include "drivers/bus_spi.h"
@@ -39,6 +41,7 @@
 #include "drivers/dma.h"
 #include "drivers/dma_impl.h"
 #include "drivers/io.h"
+#include "drivers/io_impl.h"
 #include "drivers/nvic.h"
 
 #include "platform/dma.h"
@@ -241,10 +244,27 @@ typedef struct spiChainSlot_s {
 } spiChainSlot_t;
 #endif
 
+// PCS0 to PCS3.
+#define SPI_PCS_COUNT           4
+// Chip selects one bus remembers.
+#define SPI_CS_MAP_SIZE         4
+
+typedef struct spiCsMap_s {
+    IO_t io;
+    int8_t pcs;                 // -1 for a GPIO chip select
+} spiCsMap_t;
+
 typedef struct spiState_s {
     uint8_t txFifoDepth;
     uint8_t rxFifoDepth;
     uint32_t tcr;               // the command word, minus the clock fields
+    uint32_t tcrBase;           // the command word last written, minus PCS and CONT
+    uint8_t tcrPcs;             // PCS of the command word last written
+    int8_t pcs;                 // PCS of the device on the bus, -1 for a GPIO chip select
+    bool pcsAsserted;           // CONT is set, so the module holds PCS asserted
+    uint8_t pcsUsed;            // PCS signals that are on a pad
+    uint8_t csMapCount;
+    spiCsMap_t csMap[SPI_CS_MAP_SIZE];
 #ifdef NXP_SPI_DMA
     // DMA_NONE until spiInitBusDMA() claims a pair for the bus.
     dmaIdentifier_e dmaTx;
@@ -266,14 +286,19 @@ static spiState_t spiState[SPIDEV_COUNT];
 #define SPI_INIT_HZ             1000000u
 
 // CCR SCKDIV and DBT count prescaled cycles minus two, PCSSCK and SCKPCS minus one.
-// PCS is not on a pad, so the delays are set to the minimum. CCR is only writable with CR[MEN] clear.
-static void spiSetClockDivider(LPSPI_Type *lpspi, uint16_t divisor)
+// With PCS on a pad, PCS leads the first SCK edge and trails the last by one SCK period.
+// Otherwise the delays are the minimum, as each frame is a transfer of its own.
+// CCR is only writable with CR[MEN] clear.
+static void spiSetClockDivider(LPSPI_Type *lpspi, uint16_t divisor, bool pcsOnPad)
 {
+    const uint32_t sckdiv = SPI_DIVIDER_SCKDIV(divisor);
+    const uint32_t pcsDelay = pcsOnPad ? MIN(sckdiv + 1, 0xffu) : 0;
+
     lpspi->CR = 0;
-    lpspi->CCR = LPSPI_CCR_SCKDIV(SPI_DIVIDER_SCKDIV(divisor))
+    lpspi->CCR = LPSPI_CCR_SCKDIV(sckdiv)
                | LPSPI_CCR_DBT(0)
-               | LPSPI_CCR_PCSSCK(0)
-               | LPSPI_CCR_SCKPCS(0);
+               | LPSPI_CCR_PCSSCK(pcsDelay)
+               | LPSPI_CCR_SCKPCS(pcsDelay);
     lpspi->CR = SPI_CR_ENABLED;
 }
 
@@ -287,6 +312,109 @@ static uint32_t spiBuildTcr(const spiState_t *state, uint16_t divisor, bool lead
     }
 
     return tcr;
+}
+
+// TCR goes through the transmit FIFO, so a command word takes effect in order with the data.
+FAST_CODE static void spiWriteTcr(LPSPI_Type *lpspi, spiState_t *state, uint8_t pcs, bool cont)
+{
+    lpspi->TCR = state->tcrBase | LPSPI_TCR_PCS(pcs) | (cont ? LPSPI_TCR_CONT_MASK : 0);
+    state->tcrPcs = pcs;
+}
+
+// Backstop for the module taking a command word; it does so within a few clock cycles.
+#define SPI_PCS_SPIN_BUDGET     1000u
+
+// PCS asserts with the first frame and stays asserted until CONT is cleared.
+FAST_CODE static void spiPcsAssert(LPSPI_Type *lpspi, spiState_t *state)
+{
+    if (state->pcs < 0 || state->pcsAsserted) {
+        return;
+    }
+
+    spiWriteTcr(lpspi, state, state->pcs, true);
+    state->pcsAsserted = true;
+}
+
+// A command word with CONT clear negates PCS after the last frame.
+FAST_CODE static void spiPcsNegate(LPSPI_Type *lpspi, spiState_t *state)
+{
+    if (!state->pcsAsserted) {
+        return;
+    }
+
+    spiWriteTcr(lpspi, state, state->pcs, false);
+    state->pcsAsserted = false;
+
+    // Let the module take it, so a FIFO flush straight after cannot drop it.
+    for (uint32_t spins = 0; (lpspi->FSR & LPSPI_FSR_TXCOUNT_MASK) && spins < SPI_PCS_SPIN_BUDGET; spins++) {
+    }
+}
+
+// The PCS signal of this bus that the chip select pad can carry, with the pad muxed to it, or -1.
+static int8_t spiPcsMux(spiDevice_e device, IO_t csn)
+{
+    const int port = IO_GPIOPortIdx(csn);
+    const int pin = IO_GPIOPinIdx(csn);
+
+    if (port < 0 || pin < 0) {
+        return -1;
+    }
+
+    const ioTag_t tag = DEFIO_TAG_MAKE(port, pin);
+
+    for (unsigned pcs = 0; pcs < SPI_PCS_COUNT; pcs++) {
+        const nxpPinMux_t *mux = NXP_PIN_MUX(nxpLpspiPins, SPI_INSTANCE(device), NXP_ROLE_LPSPI_PCS0 + pcs, tag);
+
+        if (mux) {
+            // Pulled up, so the device stays deselected while the module is held in reset.
+            nxpIomuxConfigPin(mux, IOCFG_AF_PP_UP);
+            return pcs;
+        }
+    }
+
+    return -1;
+}
+
+// Found on the device's first transfer, after its driver set the chip select up as a GPIO.
+// The pad is muxed over SCMI, which an interrupt cannot do, so there an unknown pin stays a GPIO.
+FAST_CODE static int8_t spiPcsOf(spiDevice_e device, spiState_t *state, IO_t csn, bool *pcsAdded)
+{
+    for (unsigned i = 0; i < state->csMapCount; i++) {
+        if (state->csMap[i].io == csn) {
+            return state->csMap[i].pcs;
+        }
+    }
+
+    if (!csn || __get_IPSR() != 0) {
+        return -1;
+    }
+
+    const int8_t pcs = spiPcsMux(device, csn);
+
+    if (state->csMapCount < ARRAYLEN(state->csMap)) {
+        state->csMap[state->csMapCount].io = csn;
+        state->csMap[state->csMapCount].pcs = pcs;
+        state->csMapCount++;
+    }
+
+    if (pcs >= 0 && !(state->pcsUsed & (1u << pcs))) {
+        state->pcsUsed |= 1u << pcs;
+        *pcsAdded = true;
+    }
+
+    return pcs;
+}
+
+// A GPIO chip select device runs with a PCS no pad carries, so no module driven device is selected.
+FAST_CODE static uint8_t spiPcsIdle(const spiState_t *state)
+{
+    for (uint8_t pcs = 0; pcs < SPI_PCS_COUNT; pcs++) {
+        if (!(state->pcsUsed & (1u << pcs))) {
+            return pcs;
+        }
+    }
+
+    return 0;
 }
 
 void spiInitDevice(spiDevice_e device)
@@ -336,6 +464,8 @@ void spiInitDevice(spiDevice_e device)
     state->rxFifoDepth = 1u << ((param & LPSPI_PARAM_RXFIFO_MASK) >> LPSPI_PARAM_RXFIFO_SHIFT);
 
     state->tcr = LPSPI_TCR_FRAMESZ(LPSPI_FRAMESZ);
+    state->pcs = -1;
+    state->pcsAsserted = false;
 
     lpspi->CFGR0 = 0;
     lpspi->CFGR1 = SPI_CFGR1_VALUE;
@@ -350,8 +480,9 @@ void spiInitDevice(spiDevice_e device)
     const uint16_t divisor = spiCalculateDivider(SPI_INIT_HZ);
 
     // Divider first: it leaves the module enabled, and TCR only holds when written while enabled.
-    spiSetClockDivider(lpspi, divisor);
-    lpspi->TCR = spiBuildTcr(state, divisor, spi->leadingEdge);
+    spiSetClockDivider(lpspi, divisor, false);
+    state->tcrBase = spiBuildTcr(state, divisor, spi->leadingEdge);
+    spiWriteTcr(lpspi, state, spiPcsIdle(state), false);
 }
 
 // Erratum ERR050456: the FIFO reset also clears CFGR1, so it is written back straight
@@ -375,10 +506,12 @@ FAST_CODE bool spiInternalReadWriteBufPolled(spiResource_t *instance, const uint
         return false;
     }
 
-    const spiState_t *state = &spiState[device];
+    spiState_t *state = &spiState[device];
     int sent = 0;
     int received = 0;
     uint32_t spins = 0;
+
+    spiPcsAssert(lpspi, state);
 
     while (received < len) {
         // Never have more bytes in flight than the receive FIFO can hold.
@@ -394,6 +527,7 @@ FAST_CODE bool spiInternalReadWriteBufPolled(spiResource_t *instance, const uint
                 spiDevice[device].errorCount++;
                 // Drop what is still in flight so the next transfer does not read it.
                 spiFlushFifos(lpspi);
+                spiPcsNegate(lpspi, state);
                 return false;
             }
             continue;
@@ -407,6 +541,11 @@ FAST_CODE bool spiInternalReadWriteBufPolled(spiResource_t *instance, const uint
             rxData[received] = data;
         }
         received++;
+    }
+
+    // Called for the bus's current segment, as the bus layer negates a GPIO chip select.
+    if (spiBusDevice[device].curSegment->negateCS) {
+        spiPcsNegate(lpspi, state);
     }
 
     return true;
@@ -633,6 +772,7 @@ FAST_IRQ_HANDLER static void spiRxDmaHandler(dmaChannelDescriptor_t *descriptor)
 
     if (bus->curSegment->negateCS) {
         IOHi(dev->busType_u.spi.csnPin);
+        spiPcsNegate(SPI_INST(bus->busType_u.spi.instance), state);
     }
 
     spiInternalStopDMA(dev);
@@ -776,6 +916,8 @@ FAST_CODE void spiInternalStartDMA(const extDevice_t *dev)
     state->chainLast = &bus->curSegment[count - 1];
     state->dev = dev;
 
+    spiPcsAssert(lpspi, state);
+
     // Receive is armed first: no byte can arrive before its channel is listening.
     dmaEnableRequest(state->dmaRx);
     dmaEnableRequest(state->dmaTx);
@@ -821,6 +963,7 @@ FAST_CODE void spiInternalAbortDMA(const extDevice_t *dev)
 
     spiInternalStopDMA(dev);
     spiFlushFifos(SPI_INST(dev->bus->busType_u.spi.instance));
+    spiPcsNegate(SPI_INST(dev->bus->busType_u.spi.instance), state);
 
     // Drop a fault either channel raised, or it would be blamed on the next transfer.
     dmaClearError(state->dmaTx);
@@ -854,7 +997,16 @@ void spiInternalStopDMA(const extDevice_t *dev)
 
 void spiInternalAbortDMA(const extDevice_t *dev)
 {
-    UNUSED(dev);
+    const spiDevice_e device = spiDeviceByInstance(dev->bus->busType_u.spi.instance);
+
+    if (device == SPIINVALID) {
+        return;
+    }
+
+    LPSPI_Type *lpspi = SPI_INST(dev->bus->busType_u.spi.instance);
+
+    spiFlushFifos(lpspi);
+    spiPcsNegate(lpspi, &spiState[device]);
 }
 
 #endif // NXP_SPI_DMA
@@ -891,21 +1043,36 @@ FAST_CODE void spiSequenceStart(const extDevice_t *dev)
 
     bus->initSegment = true;
 
-    // A device that clocked out extra bytes can leave one behind.
-    spiFlushFifos(lpspi);
+    bool pcsAdded = false;
+    const int8_t devicePcs = spiPcsOf(device, state, dev->busType_u.spi.csnPin, &pcsAdded);
 
     const bool speedChanged = dev->busType_u.spi.speed != bus->busType_u.spi.speed;
     const bool edgeChanged = dev->busType_u.spi.leadingEdge != bus->busType_u.spi.leadingEdge;
 
-    if (speedChanged || edgeChanged) {
+    // A list that ended with its chip select held leaves it held only for the same device at the same settings.
+    if (state->pcsAsserted && (devicePcs != state->pcs || speedChanged || edgeChanged || pcsAdded)) {
+        spiPcsNegate(lpspi, state);
+    }
+
+    // A device that clocked out extra bytes can leave one behind.
+    spiFlushFifos(lpspi);
+
+    state->pcs = devicePcs;
+    const uint8_t pcs = devicePcs >= 0 ? (uint8_t)devicePcs : spiPcsIdle(state);
+
+    if (speedChanged || edgeChanged || pcsAdded || pcs != state->tcrPcs) {
         // Devices on one bus run at different rates.
         bus->busType_u.spi.speed = dev->busType_u.spi.speed;
         bus->busType_u.spi.leadingEdge = dev->busType_u.spi.leadingEdge;
 
-        lpspi->TCR = spiBuildTcr(state, dev->busType_u.spi.speed, dev->busType_u.spi.leadingEdge);
+        state->tcrBase = spiBuildTcr(state, dev->busType_u.spi.speed, dev->busType_u.spi.leadingEdge);
 
-        if (speedChanged) {
-            spiSetClockDivider(lpspi, dev->busType_u.spi.speed);
+        if (speedChanged || pcsAdded) {
+            spiSetClockDivider(lpspi, dev->busType_u.spi.speed, state->pcsUsed != 0);
+        }
+
+        if (!state->pcsAsserted) {
+            spiWriteTcr(lpspi, state, pcs, false);
         }
     }
 
