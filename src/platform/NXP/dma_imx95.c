@@ -789,9 +789,19 @@ int dmaGetHandlerCount(void)
     return ARRAYLEN(dmaDescriptors);
 }
 
-void dmaGetDisplayName(dmaIdentifier_e identifier, char *name)
+int dmaGetDeviceNumber(dmaIdentifier_e identifier)
 {
-    tfp_sprintf(name, DMA_OUTPUT_STRING, edmaIsEdma3(identifier) ? 3 : 2, edmaHwChannel(identifier));
+    return edmaIsEdma3(identifier) ? 3 : 2;
+}
+
+int dmaGetDeviceIndex(dmaIdentifier_e identifier)
+{
+    return edmaHwChannel(identifier);
+}
+
+const char *dmaGetDisplayString(void)
+{
+    return DMA_OUTPUT_STRING;
 }
 
 // Requests left in the major loop.
