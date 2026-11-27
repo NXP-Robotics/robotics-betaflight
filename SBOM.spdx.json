@@ -2,7 +2,7 @@
   "SPDXID": "SPDXRef-DOCUMENT",
   "spdxVersion": "SPDX-2.3",
   "creationInfo": {
-    "created": "2026-11-19T12:24:02Z",
+    "created": "2026-11-27T12:18:34Z",
     "creators": [
       "Organization: NXP"
     ],
@@ -32,9 +32,20 @@
       "licenseDeclared": "GPL-3.0-only",
       "homepage": "https://github.com/betaflight/betaflight",
       "downloadLocation": "NOASSERTION",
-      "originator": "Organization: unknown",
+      "originator": "Organization: betaflight",
       "supplier": "NOASSERTION",
-      "externalRefs": [],
+      "externalRefs": [
+        {
+          "referenceCategory": "OTHER",
+          "referenceLocator": "7d393f75-f189-4034-b566-6f632b6aa832",
+          "referenceType": "BlackDuck-ComponentOrigin"
+        },
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:github/betaflight/betaflight@2026.6.2",
+          "referenceType": "purl"
+        }
+      ],
       "filesAnalyzed": false
     },
     {
