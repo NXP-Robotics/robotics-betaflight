@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * Vector table and reset handler for the i.MX95 Cortex-M7. mcuboot enters with its VTOR, MPU and caches
  * still set up, so the reset handler moves VTOR to flash, turns caches, MPU and tick off, stops owned

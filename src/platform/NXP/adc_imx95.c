@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * SAR ADC. The inputs are dedicated balls with no pad mux, so the board picks them with ADC_<source>_CHANNEL
  * and adcConfig ioTags are unused. adcGetValue() collects a software started chain over every input and

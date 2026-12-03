@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * Higher numbered regions win. Region 0 maps everything Strongly Ordered and no execute, so the core
  * never reads ahead into another core's block, where the access may fault.

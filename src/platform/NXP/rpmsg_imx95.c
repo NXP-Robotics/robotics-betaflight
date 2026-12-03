@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * RPMsg link to Linux on the A55 (imx_rproc attach mode); the resource table and vrings sit in reserved DDR.
  * MU7 side B channel 1 is the doorbell both ways, virtqueue id in bits 31:16. Virtqueue work runs from rpmsgPoll().

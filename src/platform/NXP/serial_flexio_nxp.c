@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * PIOUART ports on FlexIO, 8N1 or 8N2: one shifter and timer per direction in dual 8 bit
  * baud mode, baud = clock / (2 * divisor * (TIMCMP[7:0] + 1)) with divisor 1, 16 or 256.

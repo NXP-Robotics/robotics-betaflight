@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * eDMA2 (eDMA5 IP): request source set in CH_MUX, the M7 owns the channels from NXP_EDMA_CHANNEL_FIRST on.
  * eDMA3 (eDMA v4 IP): channel n serves request n, the M7 owns the channels in NXP_EDMA3_CHANNEL_MASK.

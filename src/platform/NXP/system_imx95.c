@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * Time base is TSTMR2, the 64 bit 24 MHz counter the System Manager runs for every core; it never wraps.
  * A cycle is 1/32 TSTMR2 tick, about one 800 MHz core clock. DWT is not used: a debugger clearing DEMCR stops it.

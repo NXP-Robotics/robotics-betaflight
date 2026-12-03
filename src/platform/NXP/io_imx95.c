@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * GPIO on the RGPIO blocks, ports A..E are GPIO1..GPIO5. Pad settings live in iomux_nxp.c.
  */

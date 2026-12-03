@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 #pragma once
 
 // The Cortex-M7 of the i.MX95. Board wiring lives in a config under src/config.

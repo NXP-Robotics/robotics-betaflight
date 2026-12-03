@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * LPUART driver for the NXP parts. Transmit and receive share one interrupt per
  * instance and use the FIFO watermarks; eDMA is used where a port gets a channel.

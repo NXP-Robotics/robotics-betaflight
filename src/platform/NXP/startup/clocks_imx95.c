@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * The System Manager owns the PLLs, so roots are enabled and read over SCMI. The DShot FlexIO root is moved
  * at init and each LPSPI root at its first enable, as their default rates are too low.

@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 // Configuration storage in the memory mapped boot flash; writes go through flexspi_nor_imx95.c.
 
 #include <stdint.h>

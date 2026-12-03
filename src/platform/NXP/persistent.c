@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 // Persistent objects in a RAM block the startup code leaves alone, which
 // survives a reset; a magic value marks them valid.
 

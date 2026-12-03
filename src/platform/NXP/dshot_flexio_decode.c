@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 // Bit level arithmetic for the FlexIO DShot driver; no registers, no
 // Betaflight headers.
 

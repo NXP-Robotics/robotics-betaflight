@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 // Core temperature for the i.MX95 from the System Manager's temp_ana sensor, read
 // in hundredths of a degree without waiting for the System Manager; a failed enable or read reports zero.
 

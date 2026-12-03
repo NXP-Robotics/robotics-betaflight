@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * FlexIO based DShot for the NXP parts. One motor uses one shifter and the timer with
  * the same number; a 48 tick frame is sent as two 24 tick shifter loads, both

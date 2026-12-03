@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 // The storage backend interface the mass storage layer in src/main/msc/ uses.
 
 #pragma once

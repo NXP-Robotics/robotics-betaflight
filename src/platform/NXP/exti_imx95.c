@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * RGPIO external interrupts. Each block has two vectors and nonsecure Linux uses the first,
  * so every pin here takes the second and the pins of a block share its priority.

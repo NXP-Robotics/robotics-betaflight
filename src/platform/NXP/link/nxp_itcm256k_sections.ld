@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * Section layout for NXP parts with 256 KB of ITCM running XIP from FlexSPI NOR.
  * The including script defines these regions:

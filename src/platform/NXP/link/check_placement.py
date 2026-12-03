@@ -19,6 +19,8 @@
 #
 # If not, see <http://www.gnu.org/licenses/>.
 
+# Copyright 2026 NXP
+
 """Check the ITCM and DTCM claims of link/nxp_itcm256k_sections.ld against the map file.
 
     check_placement.py <map file> <linker script>...

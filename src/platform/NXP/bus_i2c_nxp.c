@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * LPI2C master driver for the NXP parts. Each MTDR word is a 3 bit command and a
  * data byte, so a whole register read is queued up front. The interrupt path feeds

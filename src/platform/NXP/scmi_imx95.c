@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * SCMI agent for the System Manager on the Cortex-M33, which owns the clocks and pads.
  * Calls are polled on A2P channel 0: a 128 byte shared memory buffer in the NXP_SCMI_MU SRAM, doorbell GCR bit 0.

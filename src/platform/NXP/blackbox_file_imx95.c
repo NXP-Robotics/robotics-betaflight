@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * VIRTUAL blackbox device: logs go to files on the Linux side over RpmsgFS.
  * The logger only fills a ring; the rpmsg poll in the serial task sends it and opens and closes the files.

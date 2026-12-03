@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * VCP of the i.MX95 M7: a tty to Linux (/dev/ttyBF) over rpmsg in the uart_rpmsg protocol.
  * Each WRITE from Linux is answered with the count taken; Linux holds the rest until a WAKEUP.

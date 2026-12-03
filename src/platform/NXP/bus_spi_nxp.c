@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * LPSPI master driver for the NXP parts. Frames are one byte each. A chip select pad that
  * can carry one of the bus's PCS signals is driven by the module, holding PCS asserted

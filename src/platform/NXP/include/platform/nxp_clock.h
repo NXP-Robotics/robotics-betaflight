@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * Peripheral clock gates and rates. The family clock file in startup/ sets the
  * source and divider of every root; drivers only open gates and read rates.

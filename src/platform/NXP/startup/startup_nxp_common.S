@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * The shared reset path. The family reset handler sets up the FlexRAM split and
  * branches here with interrupts masked and no usable stack; this never returns.

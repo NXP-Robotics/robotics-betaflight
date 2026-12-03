@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 #pragma once
 
 // The GPIO pad table for the family being built. Only this file names the

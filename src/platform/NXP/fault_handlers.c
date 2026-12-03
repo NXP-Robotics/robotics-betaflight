@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * Hard fault capture. MemManage, BusFault and UsageFault escalate to HardFault.
  *

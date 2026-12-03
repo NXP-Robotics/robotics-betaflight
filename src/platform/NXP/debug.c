@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 #include "platform.h"
 #include "build/debug.h"
 #include "drivers/io.h"

@@ -19,6 +19,8 @@
 #
 # If not, see <http://www.gnu.org/licenses/>.
 
+# Copyright 2026 NXP
+
 """Build the i.MX95 pad tables from the vendor IOMUXC header.
 
 The vendor header holds one macro per pad and signal, each a five value tuple:

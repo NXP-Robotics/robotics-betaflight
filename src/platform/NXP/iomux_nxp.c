@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * Pin muxing for the NXP parts. A pad has a mux register (mode and SION) and a pad
  * control register. An input also

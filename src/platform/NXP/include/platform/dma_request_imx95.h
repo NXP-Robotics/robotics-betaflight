@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 #pragma once
 
 // eDMA request ids of the i.MX95 peripherals: the eDMA number (2 or 3) in the

@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * FlexCAN driver for the NXP parts, classic CAN only. CTRL1[LBUF] keeps transmit
  * order and the legacy receive FIFO keeps arrival order.

@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * i.MX95 Cortex-M7, run in place from mcuboot slot 0 of the FlexSPI1 octal NOR after a 0x800 byte header.
  * No boot ROM structures, so their regions are empty. FLASH_CONFIG is the storage partition at 0xe20000,

@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * SD card over USDHC for drivers/sdmmc_sdio.h. Data moves by the USDHC's own
  * ADMA2 engine, not eDMA, and completion is polled from INT_STATUS.

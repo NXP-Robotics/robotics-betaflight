@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * RpmsgFS client: files on the Linux side over the rpmsgfs protocol served by rpmsgfs-server.
  * Requests go to the server's usual address, as a restarted image hears nothing from a running server.

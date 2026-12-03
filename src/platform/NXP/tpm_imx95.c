@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * TPM motor, servo and beeper outputs, edge aligned: MOD is the period minus one, CnV the pulse width.
  * The channels of a TPM share its counter and period; CnV loads on the wrap, so no pulse is cut short.

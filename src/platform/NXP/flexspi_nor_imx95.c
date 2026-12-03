@@ -19,6 +19,8 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+/* Copyright 2026 NXP */
+
 /*
  * Erase and program of the octal NOR through FlexSPI IP commands, with the controller in mcuboot's 8D-8D-8D mode.
  * Runs from OCRAM with interrupts masked and writes only the configuration region and its backup.
