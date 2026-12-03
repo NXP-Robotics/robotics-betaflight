@@ -123,10 +123,15 @@ static uint32_t compassReadIntervalUs = TASK_PERIOD_HZ(TASK_COMPASS_RATE_HZ);
 #define MAG_I2C_ADDRESS 0
 #endif
 
+// A board with a known onboard magnetometer names it, so detection does not probe every driver on the bus.
+#ifndef DEFAULT_MAG_DEVICE
+#define DEFAULT_MAG_DEVICE MAG_DEFAULT
+#endif
+
 void pgResetFn_compassConfig(compassConfig_t *compassConfig)
 {
     compassConfig->mag_alignment = MAG_ALIGN;
-    compassConfig->mag_hardware = MAG_DEFAULT;
+    compassConfig->mag_hardware = DEFAULT_MAG_DEVICE;
 
 // Generate a reasonable default for backward compatibility
 // Strategy is
